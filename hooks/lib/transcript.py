@@ -20,7 +20,7 @@ _INJECTED_PREFIXES = ("<task-notification", "<system-reminder", "<command-name",
                       "Caveat:", "[Subagent", "This session is being continued", "[Request interrupted by user")
 
 
-_CODE = re.compile(r"```.*?```|`[^`\n]*`", re.S)
+_CODE = re.compile(r"```.*?```|~~~.*?~~~|`[^`\n]*`", re.S)
 _URL = re.compile(r"https?://\S+")
 
 
