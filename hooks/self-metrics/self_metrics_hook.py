@@ -49,22 +49,27 @@ def render(state: dict) -> str:
 
 def spawn(now: dt.datetime, state_path: Path, directory: str) -> None:
     lock = state_path.with_suffix(".lock")
-    try:
-        fd = os.open(str(lock), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-    except FileExistsError:
-        if now - dt.datetime.fromtimestamp(lock.stat().st_mtime, dt.timezone.utc) < STALE_LOCK:
-            return
-        lock.unlink()
-        fd = os.open(str(lock), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-    os.close(fd)
     runner = [os.environ.get("SELF_METRICS_PYTHON") or sys.executable,
               os.environ.get("SELF_METRICS_SCRIPT") or os.path.join(HERE, "self_metrics.py"),
               directory, "--out", str(state_path)]
+    # The log opens before the lock exists: a failure here must not leave a lock that nothing will remove.
     with open(str(state_path.with_suffix(".log")), "a", encoding="utf-8") as log:
-        # The shell removes the lock when the runner exits, however it exits.
-        subprocess.Popen(["/bin/sh", "-c", 'trap \'rm -f "$LOCK"\' EXIT; "$@"', "sh"] + runner,
-                         env=dict(os.environ, LOCK=str(lock)), stdout=log, stderr=log, stdin=subprocess.DEVNULL,
-                         start_new_session=True)
+        try:
+            fd = os.open(str(lock), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        except FileExistsError:
+            if now - dt.datetime.fromtimestamp(lock.stat().st_mtime, dt.timezone.utc) < STALE_LOCK:
+                return
+            lock.unlink()
+            fd = os.open(str(lock), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        os.close(fd)
+        try:
+            # The shell removes the lock when the runner exits, however it exits.
+            subprocess.Popen(["/bin/sh", "-c", 'trap \'rm -f "$LOCK"\' EXIT; "$@"', "sh"] + runner,
+                             env=dict(os.environ, LOCK=str(lock)), stdout=log, stderr=log,
+                             stdin=subprocess.DEVNULL, start_new_session=True)
+        except BaseException:
+            lock.unlink(missing_ok=True)
+            raise
 
 
 def main() -> int:

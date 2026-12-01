@@ -33,8 +33,8 @@
     "\\bnew\\s+(?:ticket|story|issue|epic)\\b"
   ],
   "approvals": [
-    "yes", "yep", "yeah", "go", "ok", "okay", "sure", "do it", "proceed", "ship it", "lgtm", "sounds good",
-    "go ahead"
+    "yes", "yep", "yeah", "ok", "okay", "sure", "do it", "proceed", "ship it", "lgtm", "sounds good", "go ahead",
+    "go(?=\\s*[.,!?;:\u2014]|\\s+-|\\s*$|\\s+ahead\\b|\\s+for it\\b)"
   ],
   "complaints": [
     "\\btoo long\\b", "\\btl;?dr\\b", "\\bwall of text\\b", "\\bI(?:'|\u2019)?m lost\\b", "\\blost track\\b",
