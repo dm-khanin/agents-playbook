@@ -13,10 +13,11 @@ import json
 import re
 from typing import Iterator, Optional
 
-# Prefixes and markers of text the harness stores as a "user" message but the user never typed.
-_INJECTED_PREFIXES = ("<", "Caveat:", "[Subagent", "This session is being continued",
-                      "[Request interrupted by user")
-_INJECTED_MARKERS = ("task-notification", "agent-message")
+# Prefixes of text the harness stores as a "user" message but the user never typed. Tags are matched by name at the
+# very start only: a pasted XML snippet or a sentence that mentions a tag is the user's own text.
+_INJECTED_PREFIXES = ("<task-notification", "<system-reminder", "<command-name", "<command-message",
+                      "<local-command", "<agent-message", "<bash-input", "<bash-stdout", "<user-memory-input",
+                      "Caveat:", "[Subagent", "This session is being continued", "[Request interrupted by user")
 
 
 _CODE = re.compile(r"```.*?```|`[^`\n]*`", re.S)
@@ -75,7 +76,7 @@ def real_user_text(entry: dict) -> Optional[str]:
     if not isinstance(content, str):
         return None
     text = content.strip()
-    if not text or text.startswith(_INJECTED_PREFIXES) or any(marker in text for marker in _INJECTED_MARKERS):
+    if not text or text.startswith(_INJECTED_PREFIXES):
         return None
     return text
 
