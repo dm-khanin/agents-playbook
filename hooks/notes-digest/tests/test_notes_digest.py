@@ -102,6 +102,11 @@ class NotesDigestTest(unittest.TestCase):
         line = self.digest(NOTES_DIGEST_SUMMARY_CHARS="10")[1]
         self.assertTrue(line.endswith("— abcdefghi…"), line)
 
+    def test_summary_limit_of_one_is_only_the_ellipsis(self) -> None:
+        add_notes(self.root, "acme-api", [("2026-03-12", "n", "abc")])
+        line = self.digest(NOTES_DIGEST_SUMMARY_CHARS="1")[1]
+        self.assertTrue(line.endswith("` — …"), line)
+
     def test_missing_note_file_is_skipped(self) -> None:
         add_notes(self.root, "acme-api", [("2026-03-12", "ghost", "no file")], create_files=False)
         add_notes(self.root, "billing-worker", [("2026-03-11", "real", "has file")])
