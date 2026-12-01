@@ -136,6 +136,21 @@ class FileBlocks(Base):
                                      cwd=d)
             self.assertIn("PR reply file", err)
 
+    def test_thread_close_with_a_quoted_executable_path(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.write_file(d, "r.md", "Done, see sc-42")
+            self.assertBlocked('"$HOME/.agents/tools/copilot-review/pr-thread-close.sh" acme/widgets 34 999 r.md',
+                               cwd=d)
+
+    def test_commit_with_git_dir_option(self):
+        self.assertBlocked('git -C . commit -m "fix: sc-42"')
+        self.assertBlocked('git -C sub -c user.name=x commit -m "fix: sc-42"')
+
+    def test_commit_message_file_attached_to_the_flag(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.write_file(d, "msg.md", "fix: thing\n\nsc-42\n")
+            self.assertBlocked("git commit -Fmsg.md", cwd=d)
+
     def test_thread_close_clean_reply_file_allowed(self):
         with tempfile.TemporaryDirectory() as d:
             self.write_file(d, "r.md", "Fixed in the next commit.")
