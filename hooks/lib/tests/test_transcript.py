@@ -92,6 +92,11 @@ class Prose(unittest.TestCase):
         self.assertNotIn("what?", out)
         self.assertIn("which one?", out)
 
+    def test_tilde_fences_are_blanked(self):
+        out = t.prose("Before\n~~~\nWhich one do you want?\n~~~\nafter, which one?")
+        self.assertNotIn("Which one do you want?", out)
+        self.assertIn("which one?", out)
+
 
 class TurnBlocks(unittest.TestCase):
     def test_collects_text_since_last_user_message(self):
