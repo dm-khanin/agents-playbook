@@ -76,6 +76,16 @@ class RealUserText(unittest.TestCase):
         self.assertIsNone(t.real_user_text({"type": "user", "message": {"content": 5}}))
 
 
+class Prose(unittest.TestCase):
+    def test_code_spans_fences_and_urls_are_blanked(self):
+        text = "See `a?b` and https://x.test/q?id=1 then\n```\nwhat?\n```\nDone, which one?"
+        out = t.prose(text)
+        self.assertNotIn("a?b", out)
+        self.assertNotIn("q?id", out)
+        self.assertNotIn("what?", out)
+        self.assertIn("which one?", out)
+
+
 class TurnBlocks(unittest.TestCase):
     def test_collects_text_since_last_user_message(self):
         entries = [user("start"), assistant("one"), tool_result(), assistant("two"), tool_result(), assistant("three")]
