@@ -142,6 +142,13 @@ class FileBlocks(Base):
             self.assertBlocked('"$HOME/.agents/tools/copilot-review/pr-thread-close.sh" acme/widgets 34 999 r.md',
                                cwd=d)
 
+    def test_two_thread_close_calls_on_one_line_check_their_own_files(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.write_file(d, "clean.md", "Fixed.")
+            self.write_file(d, "reply.md", "Done, see sc-42")
+            self.assertBlocked("pr-thread-close.sh acme/widgets 34 998 clean.md && "
+                               "pr-thread-close.sh acme/widgets 34 999 reply.md", cwd=d)
+
     def test_commit_with_git_dir_option(self):
         self.assertBlocked('git -C . commit -m "fix: sc-42"')
         self.assertBlocked('git -C sub -c user.name=x commit -m "fix: sc-42"')
