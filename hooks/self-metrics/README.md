@@ -40,7 +40,7 @@ untested on live conversations.
 | Variable | Meaning | Default |
 |---|---|---|
 | `SELF_METRICS_PROJECTS` | Transcripts directory | the directory of the payload's `transcript_path` (the hook), the first argument (the script) |
-| `SELF_METRICS_OUT` | State file; the history is `<name>-history.jsonl` beside it | `${XDG_STATE_HOME:-~/.local/state}/self-metrics/self-metrics.json` |
+| `SELF_METRICS_OUT` | State file; the history is `<name>-history.jsonl` beside it | `${XDG_STATE_HOME:-~/.local/state}/self-metrics/<name of the transcripts directory>.json`, one file per project |
 | `SELF_METRICS_PYTHON`, `SELF_METRICS_SCRIPT` | Interpreter and script the hook starts | the running Python, `self_metrics.py` beside the hook |
 | `AGENT_LEXICON` | Path of a JSON file with the word lists, see [`../lib/README.md`](../lib/README.md) | the English file beside the library |
 

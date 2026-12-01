@@ -7,7 +7,7 @@
   slow for the hook's timeout) and say nothing; the next session picks the result up. One runner at a time: an
   O_CREAT|O_EXCL lock file, ignored once it is an hour old.
 The transcripts directory is the one holding the payload's `transcript_path`. The state file is SELF_METRICS_OUT, else
-${XDG_STATE_HOME:-~/.local/state}/self-metrics/self-metrics.json. SELF_METRICS_PYTHON and SELF_METRICS_SCRIPT replace
+${XDG_STATE_HOME:-~/.local/state}/self-metrics/<name of the transcripts directory>.json. SELF_METRICS_PYTHON and SELF_METRICS_SCRIPT replace
 the interpreter and the script that are started.
 Fail open: any error exits 0 without output.
 """
@@ -79,7 +79,9 @@ def main() -> int:
         except ValueError:
             payload = {}
         transcript_path = payload.get("transcript_path") if isinstance(payload, dict) else None
-        state_path = self_metrics.default_state()
+        directory = os.environ.get("SELF_METRICS_PROJECTS") or (
+            os.path.dirname(transcript_path) if transcript_path else None)
+        state_path = self_metrics.default_state(directory)
         now = dt.datetime.now(dt.timezone.utc)
         try:
             state = json.loads(state_path.read_text(encoding="utf-8"))
@@ -87,18 +89,17 @@ def main() -> int:
             state["current"], state["previous"]
         except (OSError, ValueError, KeyError, TypeError):
             state = None  # missing or damaged: recompute rather than stay silent forever
-        if state is None or now - parse(state["run_at"]) >= PERIOD:
-            directory = os.environ.get("SELF_METRICS_PROJECTS") or (
-                os.path.dirname(transcript_path) if transcript_path else None)
-            if directory:
-                state_path.parent.mkdir(parents=True, exist_ok=True)
-                spawn(now, state_path, directory)
+        text = None
         if state is not None and not state.get("seen"):
+            # Marked seen before the runner starts: a runner that finishes at once must not be overwritten by this
+            # older snapshot.
             text = render(state)
             state["seen"] = True
-            tmp = state_path.with_suffix(".tmp")
-            tmp.write_text(json.dumps(state, indent=1), encoding="utf-8")
-            tmp.replace(state_path)
+            self_metrics.write_json_atomic(state_path, state)
+        if (state is None or now - parse(state["run_at"]) >= PERIOD) and directory:
+            state_path.parent.mkdir(parents=True, exist_ok=True)
+            spawn(now, state_path, directory)
+        if text is not None:
             json.dump({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": text}},
                       sys.stdout)
     except Exception:  # noqa: BLE001 - never block a session start

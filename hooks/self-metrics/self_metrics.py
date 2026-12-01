@@ -16,7 +16,8 @@ Counts of asks and complaints are per 100 user messages. The result goes to a st
 
 Usage: self_metrics.py [TRANSCRIPTS_DIR] [--now ISO] [--out FILE]
 TRANSCRIPTS_DIR (or SELF_METRICS_PROJECTS) holds the *.jsonl session files of one project. The state file is
---out, else SELF_METRICS_OUT, else ${XDG_STATE_HOME:-~/.local/state}/self-metrics/self-metrics.json.
+--out, else SELF_METRICS_OUT, else ${XDG_STATE_HOME:-~/.local/state}/self-metrics/<name of the transcripts directory>.json,
+so each project keeps its own numbers.
 """
 from __future__ import annotations
 
@@ -26,6 +27,7 @@ import glob
 import json
 import os
 import re
+import secrets
 import statistics
 import sys
 from pathlib import Path
@@ -38,23 +40,39 @@ WINDOW = dt.timedelta(days=7)
 PARAGRAPH_BREAK = re.compile(r"\n\s*\n")
 
 
-def default_state() -> Path:
+def default_state(directory: str | None) -> Path:
+    """SELF_METRICS_OUT, else one file per transcripts directory, so one project's numbers never reach another."""
     env = os.environ.get("SELF_METRICS_OUT")
     if env:
         return Path(env)
     state_home = os.environ.get("XDG_STATE_HOME") or str(Path.home() / ".local" / "state")
-    return Path(state_home) / "self-metrics" / "self-metrics.json"
+    name = os.path.basename(os.path.normpath(directory)) if directory else ""
+    return Path(state_home) / "self-metrics" / ((name or "default") + ".json")
+
+
+def write_json_atomic(path: Path, data: dict) -> None:
+    """Replace `path` atomically. The temp file name is unique per writer, so two writers never share one."""
+    tmp = path.with_name("{}.{}.{}.tmp".format(path.name, os.getpid(), secrets.token_hex(4)))
+    try:
+        tmp.write_text(json.dumps(data, indent=1), encoding="utf-8")
+        tmp.replace(path)
+    except BaseException:
+        tmp.unlink(missing_ok=True)
+        raise
 
 
 def is_ask(previous: str, reply: str, lex: lexicon.Lexicon) -> bool:
     """A bare approval answering an assistant ask that is not about a gate, judged on the last paragraph."""
-    paragraphs = [p for p in PARAGRAPH_BREAK.split(previous) if p.strip()]
-    # Code spans, fenced blocks and URLs hold "?" that is no question.
-    last = transcript.prose(paragraphs[-1]) if paragraphs else ""
     if not lex.approval.match(reply.strip()):
         return False
-    asking = "?" in last or lex.ask_phrases.search(lex.no_ask.sub(" ", last))
-    return bool(asking) and not lex.gates.search(last)
+    # Code spans, fenced blocks and URLs hold "?" that is no question, so the ask is looked for in the last paragraph
+    # of the prose. The gate is looked for in the last raw paragraph: a command in a fence is still what the ask is about.
+    prose_paragraphs = [p for p in PARAGRAPH_BREAK.split(transcript.prose(previous)) if p.strip()]
+    raw_paragraphs = [p for p in PARAGRAPH_BREAK.split(previous) if p.strip()]
+    asked = prose_paragraphs[-1] if prose_paragraphs else ""
+    gated = raw_paragraphs[-1] if raw_paragraphs else ""
+    asking = "?" in asked or lex.ask_phrases.search(lex.no_ask.sub(" ", asked))
+    return bool(asking) and not lex.gates.search(gated)
 
 
 def summarise(messages: list, lex: lexicon.Lexicon) -> dict:
@@ -89,9 +107,7 @@ def compute(now: dt.datetime, directory: str, lex: lexicon.Lexicon) -> dict:
 
 def write_result(result: dict, out: Path) -> None:
     out.parent.mkdir(parents=True, exist_ok=True)
-    tmp = out.with_suffix(".tmp")
-    tmp.write_text(json.dumps(result, indent=1), encoding="utf-8")
-    tmp.replace(out)
+    write_json_atomic(out, result)
     with out.with_name(out.stem + "-history.jsonl").open("a", encoding="utf-8") as handle:
         handle.write(json.dumps(result) + "\n")
 
@@ -100,7 +116,7 @@ def main(argv: list | None = None) -> int:
     parser = argparse.ArgumentParser(description="Weekly self-check from session transcripts.")
     parser.add_argument("directory", nargs="?", default=os.environ.get("SELF_METRICS_PROJECTS"))
     parser.add_argument("--now", help="end of the current window, ISO 8601 (default: now)")
-    parser.add_argument("--out", help="state file (default: SELF_METRICS_OUT or the XDG state directory)")
+    parser.add_argument("--out", help="state file (default: SELF_METRICS_OUT or one file per directory in the XDG state directory)")
     args = parser.parse_args(argv)
     if not args.directory:
         parser.error("give the transcripts directory or set SELF_METRICS_PROJECTS")
@@ -109,7 +125,7 @@ def main(argv: list | None = None) -> int:
         now = dt.datetime.fromisoformat(args.now.replace("Z", "+00:00"))
         now = now.replace(tzinfo=dt.timezone.utc) if now.tzinfo is None else now.astimezone(dt.timezone.utc)
     result = compute(now, os.path.expanduser(args.directory), lexicon.load())
-    write_result(result, Path(args.out) if args.out else default_state())
+    write_result(result, Path(args.out) if args.out else default_state(args.directory))
     print(json.dumps(result))
     return 0
 
