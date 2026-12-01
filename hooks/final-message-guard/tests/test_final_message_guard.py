@@ -26,6 +26,9 @@ class Buried(unittest.TestCase):
         self.assertEqual(kinds(["Found two paths. Tell me which one you want, A or B?", "Ran the tests, all green."]),
                          ["buried"])
 
+    def test_tilde_fenced_question_is_not_buried(self):
+        self.assertEqual(kinds(["Quoted output:\n~~~\nWhich one do you want?\n~~~", "Done."]), [])
+
     def test_carried_as_question(self):
         self.assertEqual(kinds(["Which one do you want, A or B?", "Tests are green. Option A or B?"]), [])
 
@@ -99,6 +102,10 @@ class Markup(unittest.TestCase):
 
     def test_post_mortem_is_not_a_gate(self):
         self.assertEqual(kinds(["I recommend B, which avoids a post-mortem.\n\nShall I?"]), ["self_ask"])
+        self.assertEqual(kinds(["I recommend B.\n\nShall I?"]), ["self_ask"])
+
+    def test_recommendation_inside_code_is_not_a_recommendation(self):
+        self.assertEqual(kinds(["Updated the fixture text `I recommend B`.\n\nShall I investigate?"]), [])
 
 
 class SelfAsk(unittest.TestCase):
