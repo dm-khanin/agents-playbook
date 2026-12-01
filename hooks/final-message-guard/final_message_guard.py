@@ -74,7 +74,7 @@ def check(blocks: list, lex: lexicon.Lexicon | None = None) -> list:
     if earlier and not final_has_ask:
         issues.append(("buried", earlier[-3:]))
     paragraphs = [p for p in PARAGRAPH_BREAK.split(final) if p.strip()]
-    recommending = [i for i, p in enumerate(paragraphs) if lex.recommend.search(p)]
+    recommending = [i for i, p in enumerate(paragraphs) if lex.recommend.search(transcript.prose(p))]
     if recommending and recommending[-1] >= len(paragraphs) - 2:
         # The gate is judged on the recommendation's paragraph and what follows, never on the whole message: a
         # status line such as "waiting for CI, then merging" higher up must not hide a real self-ask.

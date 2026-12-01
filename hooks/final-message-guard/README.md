@@ -36,6 +36,11 @@ not a question. Words are matched on word boundaries: `dropdown` is not `drop`, 
 Any error (bad JSON, a missing transcript, an unreadable word list) means exit 0 with no output: the hook never
 traps a session.
 
+## Known limits
+
+A question quoted inside a statement, such as UI text "Do you want to retry?" followed by more of the sentence,
+can still count as a question. The cost is one extra stop, and the agent can end its turn again.
+
 ## Word lists
 
 The code has no language of its own. The English lists are in [`../lib/lexicon.en.json`](../lib/lexicon.en.json).
