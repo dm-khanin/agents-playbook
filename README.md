@@ -28,6 +28,7 @@ history for anything that should not be published.
 | Hook | [`notify-telegram`](hooks/notify-telegram/) | Approve, always-allow or deny permission prompts from Telegram | Claude Code |
 | Hook | [`permission-lint`](hooks/permission-lint/) | At session start, reports permission rules that are never consulted, repeated, or overridden by a stronger list | Claude Code |
 | Hook | [`notes-digest`](hooks/notes-digest/) | At session start, injects a digest of the newest session notes across a workspace, so the next session reads what the last ones wrote | Claude Code |
+| Hook | [`tracker-id-guard`](hooks/tracker-id-guard/) | Blocks issue-tracker ids in commit messages, pull-request titles and comments, where integrations would auto-link them; Shortcut by default, Jira and Linear keys by config | Claude Code |
 | Hook | [`slack-prefetch`](hooks/slack-prefetch/) | Downloads the attachments of Slack threads linked in a prompt so the agent can read them | Claude Code; DeepSeek Harness via its bridge, untested |
 | Hook | [`copilot-on-push`](hooks/copilot-on-push/) | After a push to a branch with an open pull request, asks Copilot to review the new head; skips bump-only pull requests | Claude Code; DeepSeek Harness via its bridge, untested |
 | Hook | [`final-message-guard`](hooks/final-message-guard/) | At the end of a turn, blocks a closing message that buries a question asked earlier, or asks permission for the agent's own recommendation; word lists are data, any language | Claude Code |

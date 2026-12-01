@@ -1,0 +1,7 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      { "matcher": "Bash", "hooks": [{ "type": "command", "command": "python3 \"$HOME/.agents/hooks/tracker-id-guard/tracker_id_guard.py\"", "timeout": 10 }] }
+    ]
+  }
+}
