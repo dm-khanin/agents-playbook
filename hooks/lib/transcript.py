@@ -13,7 +13,8 @@ import json
 from typing import Iterator, Optional
 
 # Prefixes and markers of text the harness stores as a "user" message but the user never typed.
-_INJECTED_PREFIXES = ("<", "Caveat:", "[Subagent", "This session is being continued")
+_INJECTED_PREFIXES = ("<", "Caveat:", "[Subagent", "This session is being continued",
+                      "[Request interrupted by user")
 _INJECTED_MARKERS = ("task-notification", "agent-message")
 
 
