@@ -146,6 +146,13 @@ class NotesDigestTest(unittest.TestCase):
         self.assertIn("from-env", text)
         self.assertNotIn("from-cwd", text)
 
+    def test_lead_in_names_the_scan_root(self) -> None:
+        other = self.root.parent / "other"
+        other.mkdir()
+        add_notes(other, "acme-api", [("2026-03-12", "n", "s")])
+        lead = self.digest(NOTES_DIGEST_ROOT=str(other))[0]
+        self.assertIn("relative to `{}`".format(os.path.abspath(str(other))), lead)
+
     def test_root_from_payload_cwd(self) -> None:
         add_notes(self.root, "acme-api", [("2026-03-11", "from-cwd", "c")])
         self.assertIn("from-cwd", "\n".join(self.digest({"cwd": str(self.root), "source": "compact"})))
