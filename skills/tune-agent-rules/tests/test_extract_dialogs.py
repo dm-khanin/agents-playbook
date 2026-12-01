@@ -123,6 +123,17 @@ class ExtractDialogsTest(unittest.TestCase):
         self.assertIn("OLDMESSAGE", self.dialog("mixed"))
         self.assertFalse((self.out / "old.txt").exists())
 
+    def test_messages_after_now_are_excluded(self):
+        write_session(self.src, "future", [
+            user("2026-02-27T10:00:00Z", "INWINDOW"),
+            user("2026-03-02T10:00:00Z", "LATERMESSAGE"),
+        ])
+        result = run(self.src, self.out)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        text = self.dialog("future")
+        self.assertIn("INWINDOW", text)
+        self.assertNotIn("LATERMESSAGE", text)
+
     def test_groups_are_balanced_and_complete(self):
         sizes = [900, 800, 700, 100, 100, 100, 100, 100, 50, 50]
         for index, size in enumerate(sizes):
