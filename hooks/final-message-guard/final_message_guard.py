@@ -27,10 +27,14 @@ import transcript  # noqa: E402
 LOG_ENV = "FINAL_MESSAGE_GUARD_LOG"
 CODE = re.compile(r"```.*?```|`[^`\n]*`", re.S)
 URL = re.compile(r"https?://\S+")
-SENTENCE_END = re.compile(r"(?<=[.!?])\s+|\n")
 PARAGRAPH_BREAK = re.compile(r"\n\s*\n")
-# Markup that can follow a question mark: bold, italics, quotes, a closing bracket or quote block, a stray backtick.
-TRAILING_WRAPPERS = " *_\"'\u201d\u2019)>`"
+# Markup that can follow a question mark: bold, italics, quotes (closing curly quotes and guillemets included), a
+# closing bracket or quote block, a stray backtick.
+TRAILING_WRAPPERS = " *_\"'\u201d\u2019\u00bb)>`"
+# A sentence ends at . ! or ?, optionally followed by up to three wrapper characters, then whitespace; or at a newline.
+_W = "[*_\"'\u201d\u2019\u00bb)>`]"
+SENTENCE_END = re.compile(
+    "(?:" + "|".join("(?<=[.!?]" + _W * n + ")" for n in range(4)) + r")\s+|\n")
 MAX_PERMISSION_QUESTION = 60
 
 REASON = {
@@ -53,7 +57,7 @@ def questions(text: str, lex: lexicon.Lexicon, addressed: bool = True) -> list:
         sentence = sentence.strip().rstrip(TRAILING_WRAPPERS).rstrip()
         if not sentence.endswith("?"):
             continue
-        sentence = sentence.strip(" *-—:>\"'")
+        sentence = sentence.strip(" *-—:>\"'“”«»(")
         if len(sentence) >= 5 and lex.letters.search(sentence) and (not addressed or lex.addressed.search(sentence)):
             found.append(sentence)
     return found
