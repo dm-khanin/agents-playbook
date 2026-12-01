@@ -34,7 +34,7 @@ SHORTCUT_PATTERNS = [
 
 # Each trigger opens a region that runs until the next trigger (or the end of the command).
 TRIGGER_RE = re.compile(
-    r"\bgit\s+(?:-c\s+\S+\s+)*commit\b"
+    r"\bgit\s+(?:-[cC]\s+\S+\s+)*commit\b"
     r"|\bgh\s+pr\s+(?:create|edit)\b"
     r"|\bgh\s+(?:pr|issue)\s+comment\b"
     r"|\bgh\s+pr\s+review\b"
@@ -42,7 +42,9 @@ TRIGGER_RE = re.compile(
     r"|\bpr-thread-close\.sh\b"
 )
 TITLE_RE = re.compile(r"(?<![\w-])(?:--title|-t)(?:\s+|=)(\"(?:[^\"\\]|\\.)*\"|'[^']*'|\S+)")
-FILE_RE = re.compile(r"(?:--body-file|--file|-F)(?:\s+|=)(\"[^\"]*\"|'[^']*'|\S+)|body=@(\S+)")
+FILE_RE = re.compile(r"(?:--body-file|--file)(?:\s+|=)(\"[^\"]*\"|'[^']*'|\S+)"
+                     r"|(?<![\w-])-F(?:\s+|=)?(\"[^\"]*\"|'[^']*'|\S+)"  # also attached: -Fmsg.md
+                     r"|body=@(\S+)")
 KEY_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]*$")
 
 
@@ -140,10 +142,12 @@ def find_violations(command, cwd, patterns):
         where = "commit message" if "commit" in trigger and "comment" not in trigger else "PR comment"
         found += [(where, x) for x in _matches(patterns, region)]
         for f in FILE_RE.finditer(region):
-            target = re.sub(r"^\w+=@", "", _unquote(f.group(1) or f.group(2)))  # `-F body=@file` names a file too
+            target = re.sub(r"^\w+=@", "", _unquote(f.group(1) or f.group(2) or f.group(3)))  # `-F body=@file` too
             found += [(where + " file", x) for x in _matches(patterns, _read(target, cwd))]
         if "pr-thread-close" in trigger:
-            reply = _thread_close_reply(region)
+            # Tokenize the whole physical line: a quoted executable path starts before the trigger match.
+            line_start = command.rfind("\n", 0, m.start()) + 1
+            reply = _thread_close_reply(command[line_start:end])
             if reply:
                 found += [("PR reply file", x) for x in _matches(patterns, _read(reply, cwd))]
     return found

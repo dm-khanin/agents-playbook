@@ -29,6 +29,19 @@ command with no trigger exits 0 at once. On a hit the hook exits 2 with a short 
 where, the rule, and "describe a neighbouring issue by its title". Any internal error exits 0 (fail open), and a file
 that cannot be read is skipped.
 
+## Known limits
+
+The guard matches patterns in the command text; it is a seatbelt, not a shell parser. It does not follow:
+
+- a trigger quoted inside another argument, such as a commit message that mentions `gh pr create` or a pull-request
+  body that contains `--title`: an id can slip through, or a clean command can be blocked;
+- `cd dir && git commit -F file` or `git -C dir commit -F file`: a relative file is read from the hook's working
+  directory, not from `dir`;
+- a body file whose path mixes quoting styles (`body=@"a b.md"`), or a `pr-thread-close.sh` call continued over
+  several lines with backslashes.
+
+A wrong block is visible and fixed by rephrasing the command.
+
 ## Configuration
 
 With no configuration the guard checks Shortcut ids: `sc-<digits>`, `[sc-<digits>]`, the legacy `[ch<digits>]` and
