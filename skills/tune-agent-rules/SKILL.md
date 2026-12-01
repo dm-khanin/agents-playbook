@@ -101,8 +101,11 @@ Install [`self-metrics`](../../hooks/self-metrics/README.md) (SessionStart hook,
 reports asks per 100 messages, complaints per 100 messages and median reply length, the last 7 days against the 7
 before. Then:
 
-1. **Before and after on the same classifier.** Run `self_metrics.py` over the weeks before the change and the
-   weeks after, with the same lexicon. A different classifier on each side measures the classifier.
+1. **Before and after on the same classifier.** If the rules changed on date C, run `self_metrics.py DIR --now C`:
+   it reports the week before C, with the week before that in brackets. Run `self_metrics.py DIR --now C+7d` (a
+   week after C) once that week is over: it reports the first week after C against the week before C. Use the same
+   lexicon both times, and pass `--out` so the second run does not overwrite the state file the hook reads. A
+   different classifier on each side measures the classifier.
 2. **Positive control.** Take cases the mining agents labelled (a bare approval to a non-gate question, a "too
    long" complaint) and check that the classifier counts them. If it misses labelled cases, its before and after
    numbers are both too low, and the comparison means little.
