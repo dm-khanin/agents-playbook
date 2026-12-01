@@ -37,6 +37,7 @@ The guard matches patterns in the command text; it is a seatbelt, not a shell pa
   body that contains `--title`: an id can slip through, or a clean command can be blocked;
 - `cd dir && git commit -F file` or `git -C dir commit -F file`: a relative file is read from the hook's working
   directory, not from `dir`;
+- a short title flag with its value attached (`-tTitle`); use `-t Title` or `--title`;
 - a body file whose path mixes quoting styles (`body=@"a b.md"`), or a `pr-thread-close.sh` call continued over
   several lines with backslashes.
 

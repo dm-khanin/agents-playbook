@@ -145,9 +145,10 @@ def find_violations(command, cwd, patterns):
             target = re.sub(r"^\w+=@", "", _unquote(f.group(1) or f.group(2) or f.group(3)))  # `-F body=@file` too
             found += [(where + " file", x) for x in _matches(patterns, _read(target, cwd))]
         if "pr-thread-close" in trigger:
-            # Tokenize the whole physical line: a quoted executable path starts before the trigger match.
-            line_start = command.rfind("\n", 0, m.start()) + 1
-            reply = _thread_close_reply(command[line_start:end])
+            # Start at the executable's own token: a quoted path begins before the trigger match, and another call
+            # earlier on the same line must not be tokenized in its place.
+            token_start = max(command.rfind(c, 0, m.start()) for c in " \t\n;&|(") + 1
+            reply = _thread_close_reply(command[token_start:end])
             if reply:
                 found += [("PR reply file", x) for x in _matches(patterns, _read(reply, cwd))]
     return found
