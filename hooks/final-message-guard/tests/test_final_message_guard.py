@@ -60,6 +60,29 @@ class Buried(unittest.TestCase):
         self.assertEqual(kinds(["Is v1.2 ok for you?", "Done."]), ["buried"])
 
 
+class Negated(unittest.TestCase):
+    def test_nothing_needed_from_you_is_not_an_ask(self):
+        self.assertEqual(kinds(["Which option do you want, A or B?", "Done. Nothing needed from you."]), ["buried"])
+
+    def test_real_ask_phrase_still_carries(self):
+        self.assertEqual(kinds(["Which option do you want, A or B?", "Done. Needs your decision on A or B."]), [])
+
+
+class Markup(unittest.TestCase):
+    def test_bold_permission_question_is_seen(self):
+        self.assertEqual(kinds(["I recommend B.\n\n**Shall I proceed?**"]), ["self_ask"])
+
+    def test_quoted_and_bracketed_question_is_seen(self):
+        self.assertEqual(kinds(["I recommend B.\n\nIs that ok?\""]), ["self_ask"])
+        self.assertEqual(kinds(["I recommend B.\n\n_(Shall I proceed?)_"]), ["self_ask"])
+
+    def test_bold_question_in_final_carries_the_earlier_one(self):
+        self.assertEqual(kinds(["Which one do you want?", "Status: done.\n\n**Which one do you want?**"]), [])
+
+    def test_post_mortem_is_not_a_gate(self):
+        self.assertEqual(kinds(["I recommend B, which avoids a post-mortem.\n\nShall I?"]), ["self_ask"])
+
+
 class SelfAsk(unittest.TestCase):
     def test_recommend_then_ask(self):
         final = "There are two ways.\n\nI recommend the second: the change is small. Shall I?"
