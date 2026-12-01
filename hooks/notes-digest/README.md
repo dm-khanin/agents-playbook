@@ -29,7 +29,7 @@ again.
 Example, for a root that holds two repositories:
 
 ```text
-Recent session notes across this workspace (newest first, index lines only). Open a note only when its topic matches the task.
+Recent session notes across this workspace (newest first, index lines only). Paths are relative to `/srv/work`. Open a note only when its topic matches the task.
 - 2026-03-12 billing-worker [fix] `billing-worker/.agents/notes/2026-03-12-retry-budget.md` — Retries no longer re-send invoices that already have a receipt
 - 2026-03-11 acme-api [feat] `acme-api/.agents/notes/2026-03-11-rate-limit-headers.md` — Rate-limit headers on every public route, with a per-key override
 - 2026-03-11 acme-api [fix] `acme-api/.agents/notes/2026-03-11-pagination-off-by-one.md` — Last page of the orders list repeated its final row

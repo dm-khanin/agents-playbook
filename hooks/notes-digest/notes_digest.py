@@ -33,8 +33,8 @@ NOTES_DIRS = (os.path.join(".agents", "notes"), os.path.join(".claude", "notes")
 SKIP_DIRS = {".git", "node_modules", "worktrees"}
 ENTRY_RE = re.compile(r"^- (\d{4}-\d{2}-\d{2}) \[([^\]]*)\] \[([^\]]*)\]\(([^)]+)\)\s*(?:[—-]+\s*)?(.*)$")
 LEAD_IN = (
-    "Recent session notes across this workspace (newest first, index lines only). Open a note only when its "
-    "topic matches the task."
+    "Recent session notes across this workspace (newest first, index lines only). Paths are relative to `{root}`. "
+    "Open a note only when its topic matches the task."
 )
 
 
@@ -114,10 +114,11 @@ def shorten(text: str, limit: int) -> str:
     return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
 
 
-def render(entries: list[dict], limit: int) -> str:
+def render(entries: list[dict], limit: int, root: str) -> str:
     if not entries:
         return ""
-    lines = [LEAD_IN]
+    # The scan root can differ from the session's cwd (NOTES_DIGEST_ROOT), so name it: the paths below hang off it.
+    lines = [LEAD_IN.format(root=root)]
     for e in entries:
         lines.append(f"- {e['date']} {e['repo']} [{e['kind']}] `{e['path']}` — {shorten(e['summary'], limit)}")
     return "\n".join(lines)
@@ -148,7 +149,7 @@ def main() -> None:
     root = os.path.abspath(root)
     entries, index_count = collect(root)
     top = entries[: env_int("NOTES_DIGEST_MAX", DEFAULT_MAX)]
-    text = render(top, env_int("NOTES_DIGEST_SUMMARY_CHARS", DEFAULT_SUMMARY_CHARS))
+    text = render(top, env_int("NOTES_DIGEST_SUMMARY_CHARS", DEFAULT_SUMMARY_CHARS), root)
     log_path = os.environ.get("NOTES_DIGEST_LOG")
     if log_path:
         log(log_path, f"source={payload.get('source', '?')} indexes={index_count} entries={len(entries)} "
