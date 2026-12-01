@@ -10,12 +10,22 @@ Everything else (system lines, metadata, sidechains of subagents) is ignored.
 from __future__ import annotations
 
 import json
+import re
 from typing import Iterator, Optional
 
 # Prefixes and markers of text the harness stores as a "user" message but the user never typed.
 _INJECTED_PREFIXES = ("<", "Caveat:", "[Subagent", "This session is being continued",
                       "[Request interrupted by user")
 _INJECTED_MARKERS = ("task-notification", "agent-message")
+
+
+_CODE = re.compile(r"```.*?```|`[^`\n]*`", re.S)
+_URL = re.compile(r"https?://\S+")
+
+
+def prose(text: str) -> str:
+    """The text with fenced blocks, code spans and URLs blanked out: a question mark there is not a question."""
+    return _URL.sub(" ", _CODE.sub(" ", text))
 
 
 def load(path: str) -> list:

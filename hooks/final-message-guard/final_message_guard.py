@@ -25,8 +25,6 @@ import lexicon  # noqa: E402
 import transcript  # noqa: E402
 
 LOG_ENV = "FINAL_MESSAGE_GUARD_LOG"
-CODE = re.compile(r"```.*?```|`[^`\n]*`", re.S)
-URL = re.compile(r"https?://\S+")
 PARAGRAPH_BREAK = re.compile(r"\n\s*\n")
 # Markup that can follow a question mark: bold, italics, quotes (closing curly quotes and guillemets included), a
 # closing bracket or quote block, a stray backtick.
@@ -51,7 +49,7 @@ REASON = {
 def questions(text: str, lex: lexicon.Lexicon, addressed: bool = True) -> list:
     """Sentences ending in "?" (code spans, fenced blocks and URLs removed) that hold a letter of the user's
     language; with addressed=True only those aimed at the user."""
-    clean = URL.sub(" ", CODE.sub(" ", text))
+    clean = transcript.prose(text)
     found = []
     for sentence in SENTENCE_END.split(clean):
         sentence = sentence.strip().rstrip(TRAILING_WRAPPERS).rstrip()

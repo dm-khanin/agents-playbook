@@ -36,8 +36,6 @@ import transcript  # noqa: E402
 
 WINDOW = dt.timedelta(days=7)
 PARAGRAPH_BREAK = re.compile(r"\n\s*\n")
-CODE = re.compile(r"```.*?```|`[^`\n]*`", re.S)
-URL = re.compile(r"https?://\S+")
 
 
 def default_state() -> Path:
@@ -52,7 +50,7 @@ def is_ask(previous: str, reply: str, lex: lexicon.Lexicon) -> bool:
     """A bare approval answering an assistant ask that is not about a gate, judged on the last paragraph."""
     paragraphs = [p for p in PARAGRAPH_BREAK.split(previous) if p.strip()]
     # Code spans, fenced blocks and URLs hold "?" that is no question.
-    last = URL.sub(" ", CODE.sub(" ", paragraphs[-1])) if paragraphs else ""
+    last = transcript.prose(paragraphs[-1]) if paragraphs else ""
     if not lex.approval.match(reply.strip()):
         return False
     asking = "?" in last or lex.ask_phrases.search(lex.no_ask.sub(" ", last))
