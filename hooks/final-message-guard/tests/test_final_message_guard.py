@@ -60,6 +60,15 @@ class Buried(unittest.TestCase):
         self.assertEqual(kinds(["Is v1.2 ok for you?", "Done."]), ["buried"])
 
 
+class AskPhraseInCode(unittest.TestCase):
+    def test_ask_phrase_in_a_code_span_does_not_carry_the_question(self):
+        self.assertEqual(kinds(["Which one do you want?", "Added `waiting for your decision` to the fixture. Done."]),
+                         ["buried"])
+
+    def test_ask_phrase_in_a_fence_does_not_carry_the_question(self):
+        self.assertEqual(kinds(["Which one do you want?", "Done.\n```\nwaiting for your decision\n```"]), ["buried"])
+
+
 class Negated(unittest.TestCase):
     def test_nothing_needed_from_you_is_not_an_ask(self):
         self.assertEqual(kinds(["Which option do you want, A or B?", "Done. Nothing needed from you."]), ["buried"])
@@ -93,6 +102,9 @@ class Markup(unittest.TestCase):
 
 
 class SelfAsk(unittest.TestCase):
+    def test_a_three_letter_question_is_a_permission_question(self):
+        self.assertEqual(kinds(["I recommend B. OK?"]), ["self_ask"])
+
     def test_recommend_then_ask(self):
         final = "There are two ways.\n\nI recommend the second: the change is small. Shall I?"
         self.assertEqual(kinds([final]), ["self_ask"])
