@@ -32,12 +32,15 @@ Works with: Claude Code (the practice behind it is in daily use there; this skil
 
 ## Write the brief
 
-1. **The goal and why it matters**, in two sentences.
+1. **The goal, why it matters, and the finish line**: in two sentences, plus what "done" looks like, so the agent
+   knows when to stop.
 2. **Where to look and what to skip.**
 3. **Every branch you can foresee:** "if X, do A; otherwise report B". A message sent to a running agent arrives as
    untrusted input and may be refused or misread, so whatever it needs to know belongs in the opening brief.
 4. **What not to repeat back**, such as secrets or private names: ask for them by position or kind.
-5. **The report shape:** findings ranked by severity, each with `file:line`, the problem and the fix; what was
+5. **How it checks its own result** before returning, and **what to do when stuck**: stop and report the exact
+   blocker, never guess around it.
+6. **The report shape:** findings ranked by severity, each with `file:line`, the problem and the fix; what was
    checked and how; what it declined to judge; a one-line verdict; a length limit.
 
 ## When the report comes back
