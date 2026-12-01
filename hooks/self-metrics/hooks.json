@@ -1,0 +1,7 @@
+{
+  "hooks": {
+    "SessionStart": [
+      { "matcher": "startup", "hooks": [{ "type": "command", "command": "python3 \"$HOME/.agents/hooks/self-metrics/self_metrics_hook.py\" || true", "timeout": 10 }] }
+    ]
+  }
+}
