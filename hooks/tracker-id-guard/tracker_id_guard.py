@@ -42,7 +42,7 @@ TRIGGER_RE = re.compile(
     r"|\bpr-thread-close\.sh\b"
 )
 TITLE_RE = re.compile(r"(?<![\w-])(?:--title|-t)(?:\s+|=)(\"(?:[^\"\\]|\\.)*\"|'[^']*'|\S+)")
-FILE_RE = re.compile(r"(?:--body-file|--file)(?:\s+|=)(\"[^\"]*\"|'[^']*'|\S+)"
+FILE_RE = re.compile(r"(?:--body-file|--file|--input)(?:\s+|=)(\"[^\"]*\"|'[^']*'|\S+)"
                      r"|(?<![\w-])-F(?:\s+|=)?(\"[^\"]*\"|'[^']*'|\S+)"  # also attached: -Fmsg.md
                      r"|body=@(\S+)")
 KEY_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]*$")

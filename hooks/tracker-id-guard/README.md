@@ -21,7 +21,7 @@ The command is split into regions, one per trigger; a region runs until the next
 |---|---|
 | `git commit` (also `git -c k=v commit`) | the whole region: inline `-m`, a heredoc, and the file given with `-F`, read relative to the payload `cwd` |
 | `gh pr create`, `gh pr edit` | the `--title` / `-t` value only; the body is allowed |
-| `gh pr comment`, `gh pr review`, `gh issue comment`, `gh api .../comments` or `.../replies` | the whole region, plus any `--body-file`, `-F` or `body=@file` |
+| `gh pr comment`, `gh pr review`, `gh issue comment`, `gh api .../comments` or `.../replies` | the whole region, plus any `--body-file`, `--input`, `-F` or `body=@file` |
 | `pr-thread-close.sh` | the reply file, its 4th argument (see [`copilot-review`](../../tools/copilot-review/)) |
 
 A branch name is never a hit: a match right after `/` is ignored, so `git push origin feat/sc-123-slug` passes. A
@@ -38,8 +38,8 @@ The guard matches patterns in the command text; it is a seatbelt, not a shell pa
 - `cd dir && git commit -F file` or `git -C dir commit -F file`: a relative file is read from the hook's working
   directory, not from `dir`;
 - a short title flag with its value attached (`-tTitle`); use `-t Title` or `--title`;
-- a body file whose path mixes quoting styles (`body=@"a b.md"`), or a `pr-thread-close.sh` call continued over
-  several lines with backslashes.
+- a body file whose path mixes quoting styles (`body=@"a b.md"`), a quoted `pr-thread-close.sh` path that contains
+  a space, or a `pr-thread-close.sh` call continued over several lines with backslashes.
 
 A wrong block is visible and fixed by rephrasing the command.
 
