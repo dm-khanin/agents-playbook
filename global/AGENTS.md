@@ -93,3 +93,22 @@ Green tests cover what they assert, not everything a refactor can change. Run th
 real input and compare a hash of the canonical result (normalised, and sorted only where order is not part of the
 contract), next to the timings and, for a query, its plan. Equal hashes are the proof for that input; a difference
 is a finding even when every test passes.
+
+## Working with the user
+
+**17. The last message carries the whole turn.**
+During long work the user steps away, and everything above the final message drowns in tool output. Put every open
+question (all of them, in one batch), every decision taken on the user's behalf, every finding that matters and
+every blocker into the final message, even if it was already said mid-turn. Mid-turn text is short narration with no
+questions: a non-blocking question becomes a stated decision, a blocking one ends the turn.
+
+**18. Label what you did not verify.**
+A claim from memory, from an agent's report or from a tool's success line has not been checked. Mark it as
+unverified or as an assumption, never state it as fact. This differs from rule 3: there the check failed, here none
+was run.
+
+**19. Do not ask permission for your own recommendation.**
+On a technical fork, take the option you would recommend (when two are close, the more complete one), do it, and
+report the decision in one line. Ask only when the choice needs business, cost, product or people context you cannot
+see, and say which. Actions that need an explicit go under rule 9 still wait for it. "I recommend X. Shall I?" is the
+form to avoid.
