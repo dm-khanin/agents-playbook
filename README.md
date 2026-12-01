@@ -26,6 +26,7 @@ history for anything that should not be published.
 | Hook | [`save-notes-on-push`](hooks/save-notes-on-push/) | After a successful `git push`, reminds the agent to save a note | Claude Code; DeepSeek Harness via its bridge, untested |
 | Hook | [`notify-telegram`](hooks/notify-telegram/) | Approve, always-allow or deny permission prompts from Telegram | Claude Code |
 | Hook | [`permission-lint`](hooks/permission-lint/) | At session start, reports permission rules that are never consulted, repeated, or overridden by a stronger list | Claude Code |
+| Hook | [`notes-digest`](hooks/notes-digest/) | At session start, injects a digest of the newest session notes across a workspace, so the next session reads what the last ones wrote | Claude Code |
 | Hook | [`slack-prefetch`](hooks/slack-prefetch/) | Downloads the attachments of Slack threads linked in a prompt so the agent can read them | Claude Code; DeepSeek Harness via its bridge, untested |
 | Hook | [`copilot-on-push`](hooks/copilot-on-push/) | After a push to a branch with an open pull request, asks Copilot to review the new head; skips bump-only pull requests | Claude Code; DeepSeek Harness via its bridge, untested |
 | Tool | [`obscura`](tools/obscura/) | Setup guide for a light headless browser with MCP snippets for four harnesses, plus a font kit | Any MCP harness |
