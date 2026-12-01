@@ -313,5 +313,31 @@ class FailsOpen(Base):
         self.assertAllowed("pr-thread-close.sh a/b 1 2 'unclosed")
 
 
+class ShippedCommand(unittest.TestCase):
+    """The command in hooks.json, run as the harness runs it: through a shell, with the payload on stdin."""
+
+    def setUp(self):
+        self.home = tempfile.mkdtemp()
+        self.addCleanup(lambda: subprocess.run(["rm", "-rf", self.home], check=False))
+        hook = json.loads((SCRIPT.parent / "hooks.json").read_text(encoding="utf-8"))
+        self.command = hook["hooks"]["PreToolUse"][0]["hooks"][0]["command"]
+        commit = 'git commit -m "fix: thing sc-123"'
+        self.payload = json.dumps({"tool_input": {"command": commit}, "cwd": self.home})
+
+    def run_shipped(self):
+        env = {"PATH": os.environ["PATH"], "HOME": self.home}
+        return subprocess.run(["sh", "-c", self.command], input=self.payload, capture_output=True, text=True,
+                              env=env, timeout=30)
+
+    def test_missing_script_never_blocks(self):
+        self.assertEqual(self.run_shipped().returncode, 0)
+
+    def test_installed_script_blocks(self):
+        target = Path(self.home) / ".agents" / "hooks" / "tracker-id-guard"
+        target.mkdir(parents=True)
+        (target / "tracker_id_guard.py").write_bytes(SCRIPT.read_bytes())
+        self.assertEqual(self.run_shipped().returncode, 2)
+
+
 if __name__ == "__main__":
     unittest.main()
