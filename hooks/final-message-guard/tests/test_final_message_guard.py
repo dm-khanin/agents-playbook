@@ -79,6 +79,15 @@ class Markup(unittest.TestCase):
     def test_bold_question_in_final_carries_the_earlier_one(self):
         self.assertEqual(kinds(["Which one do you want?", "Status: done.\n\n**Which one do you want?**"]), [])
 
+    def test_bold_question_mid_paragraph_is_seen(self):
+        self.assertEqual(kinds(["**Which one do you want?** Both work.", "Done."]), ["buried"])
+        self.assertEqual(kinds(["Which one do you want?", "Done. **Which one do you want?** Both work."]), [])
+
+    def test_question_inside_closing_quotes_is_seen(self):
+        self.assertEqual(kinds(["The open point is “which one do you want?” for now.", "Done."]), ["buried"])
+        self.assertEqual(kinds(["The open point is «which one do you want?» for now.", "Done."]), ["buried"])
+        self.assertEqual(kinds(["The open point («which one do you want?») stays.", "Done."]), ["buried"])
+
     def test_post_mortem_is_not_a_gate(self):
         self.assertEqual(kinds(["I recommend B, which avoids a post-mortem.\n\nShall I?"]), ["self_ask"])
 
