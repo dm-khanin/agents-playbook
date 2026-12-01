@@ -122,7 +122,7 @@ class Compute(unittest.TestCase):
 
     def test_old_files_are_not_read(self):
         write_transcript(self.tmp.name, "old.jsonl", [("2026-11-28T10:00:00Z", "Shall I?", "go")])
-        old = time.time() - 40 * 86400
+        old = NOW.timestamp() - 40 * 86400
         os.utime(os.path.join(self.tmp.name, "old.jsonl"), (old, old))
         self.assertEqual(m.compute(NOW, self.tmp.name, self.lex)["current"]["messages"], 0)
 
