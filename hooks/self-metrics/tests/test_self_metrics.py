@@ -16,6 +16,7 @@ sys.path.insert(0, os.path.join(HERE, ".."))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "lib"))
 import lexicon  # noqa: E402
 import self_metrics as m  # noqa: E402
+import self_metrics_hook as hook_module  # noqa: E402
 
 HOOK = os.path.join(HERE, "..", "self_metrics_hook.py")
 RUNNER = os.path.join(HERE, "..", "self_metrics.py")
@@ -69,6 +70,20 @@ class Compute(unittest.TestCase):
         self.assertFalse(m.is_ask("Shall I?", "good idea, but not now", self.lex))
         self.assertTrue(m.is_ask("Shall I?", "OK", self.lex))
 
+    def test_go_as_a_verb_is_not_an_approval(self):
+        self.assertFalse(m.is_ask("Shall I?", "go back and redo it", self.lex))
+        self.assertFalse(m.is_ask("Shall I?", "go to the second option", self.lex))
+
+    def test_go_as_an_approval_with_or_without_more_words(self):
+        for reply in ("go", "Go.", "go, and rename it", "go - and rename it", "go ahead", "go for it",
+                      "ok, but also change X", "yes \u2014 plus rename Y"):
+            self.assertTrue(m.is_ask("Shall I?", reply, self.lex), reply)
+
+    def test_url_or_code_with_a_question_mark_is_not_a_question(self):
+        self.assertFalse(m.is_ask("See https://example.com/a?b=1 for the details.", "ok", self.lex))
+        self.assertFalse(m.is_ask("The regex is `^a?$` and it works.", "ok", self.lex))
+        self.assertTrue(m.is_ask("See https://example.com/a?b=1\n\nShall I?", "ok", self.lex))
+
     def test_statement_is_not_an_ask(self):
         self.assertFalse(m.is_ask("Tests are green.", "ok", self.lex))
         self.assertFalse(m.is_ask("", "ok", self.lex))
@@ -120,6 +135,27 @@ class Runner(unittest.TestCase):
             self.assertEqual(len(history), 1)
             subprocess.run([sys.executable, RUNNER, tmp, "--out", out], capture_output=True, text=True, env=env)
             self.assertEqual(len(Path(tmp, "state", "sm-history.jsonl").read_text().splitlines()), 2)
+
+    def run_now(self, tmp, now):
+        out = os.path.join(tmp, "state.json")
+        env = {k: v for k, v in os.environ.items() if k != "AGENT_LEXICON"}
+        proc = subprocess.run([sys.executable, RUNNER, tmp, "--now", now, "--out", out], capture_output=True,
+                              text=True, env=env)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        return json.loads(proc.stdout)
+
+    def test_now_with_an_offset_is_converted_to_utc(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            write_transcript(tmp, "a.jsonl", [("2026-11-30T09:00:00Z", "Shall I?", "go"),
+                                              ("2026-11-24T09:00:00Z", "Shall I?", "go")])
+            offset = self.run_now(tmp, "2026-12-01T10:00:00+02:00")
+            utc = self.run_now(tmp, "2026-12-01T08:00:00Z")
+            self.assertEqual(offset["window_end"], "2026-12-01T08:00:00Z")
+            self.assertEqual((offset["current"], offset["previous"]), (utc["current"], utc["previous"]))
+
+    def test_naive_now_is_taken_as_utc(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(self.run_now(tmp, "2026-12-01T08:00:00")["window_end"], "2026-12-01T08:00:00Z")
 
     def test_directory_from_env(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -248,6 +284,29 @@ class Hook(unittest.TestCase):
         os.utime(lock, (old, old))
         self.run_hook()
         self.assertTrue(self.wait_marker())
+
+    def test_unopenable_log_leaves_no_lock(self):
+        state = Path(self.tmp.name) / "sm" / "self-metrics.json"
+        state.parent.mkdir()
+        state.with_suffix(".log").mkdir()  # opening a directory for append fails
+        with self.assertRaises(OSError):
+            hook_module.spawn(dt.datetime.now(dt.timezone.utc), state, self.tmp.name)
+        self.assertFalse(state.with_suffix(".lock").exists())
+
+    def test_failed_spawn_removes_the_lock(self):
+        state = Path(self.tmp.name) / "self-metrics.json"
+
+        def boom(*args, **kwargs):
+            raise OSError("no fork")
+
+        original = hook_module.subprocess.Popen
+        hook_module.subprocess.Popen = boom
+        try:
+            with self.assertRaises(OSError):
+                hook_module.spawn(dt.datetime.now(dt.timezone.utc), state, self.tmp.name)
+        finally:
+            hook_module.subprocess.Popen = original
+        self.assertFalse(state.with_suffix(".lock").exists())
 
     def test_damaged_state_is_recomputed(self):
         self.state.write_text("{not json")
