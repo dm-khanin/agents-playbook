@@ -69,7 +69,9 @@ mkdir -p ~/.agents/hooks
 cp -R hooks/tracker-id-guard ~/.agents/hooks/
 ```
 
-Merge [`hooks.json`](hooks.json) into the `hooks` key of `~/.claude/settings.json`. To use a non-default setup, add
+Merge [`hooks.json`](hooks.json) into the `hooks` key of `~/.claude/settings.json`. Its command exits 0 when the
+script is missing: this hook blocks with exit 2, and `python3 missing.py` also exits 2, so a moved script would
+otherwise block every shell call (see [`write-reliable-hooks`](../../skills/write-reliable-hooks/SKILL.md)). To use a non-default setup, add
 `TRACKER_ID_GUARD_CONFIG` to the `env` key of the same file.
 
 ## Test
