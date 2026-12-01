@@ -29,6 +29,8 @@ CODE = re.compile(r"```.*?```|`[^`\n]*`", re.S)
 URL = re.compile(r"https?://\S+")
 SENTENCE_END = re.compile(r"(?<=[.!?])\s+|\n")
 PARAGRAPH_BREAK = re.compile(r"\n\s*\n")
+# Markup that can follow a question mark: bold, italics, quotes, a closing bracket or quote block, a stray backtick.
+TRAILING_WRAPPERS = " *_\"'\u201d\u2019)>`"
 MAX_PERMISSION_QUESTION = 60
 
 REASON = {
@@ -48,7 +50,7 @@ def questions(text: str, lex: lexicon.Lexicon, addressed: bool = True) -> list:
     clean = URL.sub(" ", CODE.sub(" ", text))
     found = []
     for sentence in SENTENCE_END.split(clean):
-        sentence = sentence.strip()
+        sentence = sentence.strip().rstrip(TRAILING_WRAPPERS).rstrip()
         if not sentence.endswith("?"):
             continue
         sentence = sentence.strip(" *-—:>\"'")
@@ -64,7 +66,8 @@ def check(blocks: list, lex: lexicon.Lexicon | None = None) -> list:
     lex = lex or lexicon.load()
     final = blocks[-1]
     issues = []
-    final_has_ask = bool(questions(final, lex, addressed=False)) or bool(lex.ask_phrases.search(final))
+    final_has_ask = (bool(questions(final, lex, addressed=False))
+                     or bool(lex.ask_phrases.search(lex.no_ask.sub(" ", final))))
     earlier = [q for block in blocks[:-1] for q in questions(block, lex)]
     if earlier and not final_has_ask:
         issues.append(("buried", earlier[-3:]))

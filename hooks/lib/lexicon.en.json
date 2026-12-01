@@ -24,7 +24,7 @@
   "gates": [
     "\\bmerg(?:e|es|ed|ing)\\b", "\\bdeploy(?:s|ed|ing|ment)?\\b", "\\breleas(?:e|es|ed|ing)\\b",
     "\\bprod\\b", "\\bproduction\\b", "\\bpromot(?:e|es|ed|ing)\\b", "\\bpublish(?:es|ed|ing)?\\b",
-    "\\bsend(?:s|ing)?\\b", "\\bpost(?:s|ed|ing)?\\b", "\\be2e\\b", "\\bmigrat(?:e|es|ed|ing|ion|ions)\\b",
+    "\\bsend(?:s|ing)?\\b", "\\bpost(?:s|ed|ing)?\\b(?!-)", "\\be2e\\b", "\\bmigrat(?:e|es|ed|ing|ion|ions)\\b",
     "\\bdelet(?:e|es|ed|ing|ion)\\b", "\\bdrop(?:s|ped|ping)?\\b", "\\btruncat(?:e|es|ed|ing)\\b",
     "\\bpurg(?:e|es|ed|ing)\\b", "\\bforce[- ]?push(?:es|ed|ing)?\\b", "\\broll(?:ing)?[- ]?back\\b",
     "\\birreversibl[ey]\\b", "\\bcost(?:s)?\\b", "\\bbudget\\b", "\\bpric(?:e|es|ing)\\b", "\\bcustomers?\\b",
