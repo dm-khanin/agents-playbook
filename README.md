@@ -23,12 +23,15 @@ history for anything that should not be published.
 | Skill | [`gate-a-deploy`](skills/gate-a-deploy/SKILL.md) | Release and deploy gates that prove your commit is what is running | Claude Code, OpenCode; others format-compatible, untested |
 | Skill | [`roll-out-a-library-release`](skills/roll-out-a-library-release/SKILL.md) | Bumps a shared library in every consumer, merges through CI and release-please, deploys to Heroku, Clever Cloud or container functions, and verifies each deploy; tested Heroku helpers included | Claude Code; others format-compatible, untested |
 | Skill | [`brief-a-subagent`](skills/brief-a-subagent/SKILL.md) | Whether to delegate, how to scope and brief a subagent, and how to treat its report | Claude Code, OpenCode; others format-compatible, untested |
+| Skill | [`tune-agent-rules`](skills/tune-agent-rules/SKILL.md) | Tunes an agent's rules file from your own past sessions: extracts the dialogs, has read-only agents mine them for needless asks, noise, corrections and the gates to keep, then enforces and measures the change. The method was used on real sessions in private; this is its write-up plus the extraction script | Claude Code transcripts; harnesses with the same transcript format untested |
 | Hook | [`save-notes-on-push`](hooks/save-notes-on-push/) | After a successful `git push`, reminds the agent to save a note | Claude Code; DeepSeek Harness via its bridge, untested |
 | Hook | [`notify-telegram`](hooks/notify-telegram/) | Approve, always-allow or deny permission prompts from Telegram | Claude Code |
 | Hook | [`permission-lint`](hooks/permission-lint/) | At session start, reports permission rules that are never consulted, repeated, or overridden by a stronger list | Claude Code |
 | Hook | [`notes-digest`](hooks/notes-digest/) | At session start, injects a digest of the newest session notes across a workspace, so the next session reads what the last ones wrote | Claude Code |
 | Hook | [`slack-prefetch`](hooks/slack-prefetch/) | Downloads the attachments of Slack threads linked in a prompt so the agent can read them | Claude Code; DeepSeek Harness via its bridge, untested |
 | Hook | [`copilot-on-push`](hooks/copilot-on-push/) | After a push to a branch with an open pull request, asks Copilot to review the new head; skips bump-only pull requests | Claude Code; DeepSeek Harness via its bridge, untested |
+| Hook | [`final-message-guard`](hooks/final-message-guard/) | At the end of a turn, blocks a closing message that buries a question asked earlier, or asks permission for the agent's own recommendation; word lists are data, any language | Claude Code |
+| Hook | [`self-metrics`](hooks/self-metrics/) | A weekly self-check from your own transcripts: asks the agent should have settled itself, complaints about noise, message length, this week against last, shown once at session start | Claude Code |
 | Tool | [`obscura`](tools/obscura/) | Setup guide for a light headless browser with MCP snippets for four harnesses, plus a font kit | Any MCP harness |
 | Tool | [`claude-chat-fetch`](tools/claude-chat-fetch/) | Turns one of your claude.ai conversations into Markdown an agent can read | Any harness with a shell |
 | Tool | [`statusline`](tools/statusline/) | Status line with branch, context use, rate limit, cost and duration | Claude Code |
@@ -67,7 +70,7 @@ Copying is the default. Symlinks are known to work in DeepSeek Harness, and Gemi
 | Gemini CLI | `~/.agents/AGENTS.md`, plus an `@` import of its absolute path in `~/.gemini/GEMINI.md` |
 
 **Hooks and tools.** Copy them to `~/.agents/hooks/` and `~/.agents/tools/`, where the shipped `hooks.json`
-snippets point. The hooks that react to `git push` also need `hooks/lib/` copied next to them. Follow each
+snippets point. The hooks that react to `git push`, and the two that read transcripts (`final-message-guard`, `self-metrics`), also need `hooks/lib/` copied next to them. Follow each
 item's README for settings and MCP configuration.
 
 ## How it is kept clean

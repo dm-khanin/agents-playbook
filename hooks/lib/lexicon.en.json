@@ -1,0 +1,44 @@
+{
+  "letters": "[a-z]",
+  "addressed": [
+    "\\byou\\b", "\\byour\\b", "\\byours\\b", "\\bshould I\\b", "\\bshall I\\b", "\\bshould we\\b", "\\bshall we\\b",
+    "\\bwant me to\\b", "\\bwhich (?:one|option|approach|variant)\\b", "\\bok to\\b", "\\bokay to\\b",
+    "\\bgo ahead\\b", "\\blet me know\\b", "\\bmay I\\b", "\\bcan I\\b"
+  ],
+  "ask_phrases": [
+    "\\bwaiting for your\\b", "\\bawaiting your\\b", "\\bneed(?:s|ed)? from you\\b", "\\bneed(?:s|ed)? your\\b",
+    "\\byour decision\\b", "\\byour call\\b", "\\byour answer\\b", "\\bplease (?:confirm|decide|choose|answer)\\b",
+    "\\bfrom you:"
+  ],
+  "no_ask": [
+    "\\bnothing (?:is )?(?:needed|required) (?:from|of) you\\b", "\\bnothing from you\\b",
+    "\\bno action (?:is )?(?:needed|required) from you\\b", "\\bnothing for you to do\\b"
+  ],
+  "recommend": [
+    "\\bI recommend\\b", "\\bI(?:'|\u2019)d go with\\b", "\\bI would go with\\b", "\\bI(?:'|\u2019)d (?:pick|take|choose)\\b",
+    "\\bI suggest\\b", "\\bmy recommendation\\b"
+  ],
+  "permission": [
+    "shall I", "should I", "go ahead", "ok", "okay", "proceed", "do it", "do that"
+  ],
+  "gates": [
+    "\\bmerg(?:e|es|ed|ing)\\b", "\\bdeploy(?:s|ed|ing|ment)?\\b", "\\breleas(?:e|es|ed|ing)\\b",
+    "\\bprod\\b", "\\bproduction\\b", "\\bpromot(?:e|es|ed|ing)\\b", "\\bpublish(?:es|ed|ing)?\\b",
+    "\\bsend(?:s|ing)?\\b", "\\bpost(?:s|ed|ing)?\\b(?!-)", "\\be2e\\b", "\\bmigrat(?:e|es|ed|ing|ion|ions)\\b",
+    "\\bdelet(?:e|es|ed|ing|ion)\\b", "\\bdrop(?:s|ped|ping)?\\b", "\\btruncat(?:e|es|ed|ing)\\b",
+    "\\bpurg(?:e|es|ed|ing)\\b", "\\bforce[- ]?push(?:es|ed|ing)?\\b", "\\broll(?:ing)?[- ]?back\\b",
+    "\\birreversibl[ey]\\b", "\\bcost(?:s)?\\b", "\\bbudget\\b", "\\bpric(?:e|es|ing)\\b", "\\bcustomers?\\b",
+    "\\bcredentials?\\b", "\\bpasswords?\\b",
+    "\\b(?:creat\\w*|open\\w*|fil(?:e|ing)|rais\\w*)\\s+(?:(?:a|an|the|new)\\s+)*(?:ticket|story|issue|epic)\\b",
+    "\\bnew\\s+(?:ticket|story|issue|epic)\\b"
+  ],
+  "approvals": [
+    "yes", "yep", "yeah", "ok", "okay", "sure", "do it", "proceed", "ship it", "lgtm", "sounds good", "go ahead",
+    "go(?=\\s*[.,!?;:\u2014]|\\s+-|\\s*$|\\s+ahead\\b|\\s+for it\\b)"
+  ],
+  "complaints": [
+    "\\btoo long\\b", "\\btl;?dr\\b", "\\bwall of text\\b", "\\bI(?:'|\u2019)?m lost\\b", "\\blost track\\b",
+    "\\bdon(?:'|\u2019)?t understand\\b", "\\bdid(?:n't| not) understand\\b", "\\bconfusing\\b",
+    "\\bwhat do you need from me\\b", "\\bwhere are we\\b", "\\bshorter\\b"
+  ]
+}
