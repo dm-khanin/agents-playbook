@@ -142,6 +142,12 @@ class FileBlocks(Base):
             self.assertBlocked('"$HOME/.agents/tools/copilot-review/pr-thread-close.sh" acme/widgets 34 999 r.md',
                                cwd=d)
 
+    def test_api_input_payload_file(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.write_file(d, "payload.json", '{"body": "See sc-42"}')
+            self.assertBlocked("gh api --method POST repos/o/r/issues/1/comments --input payload.json", cwd=d)
+            self.assertBlocked("gh api repos/o/r/pulls/1/comments/2/replies --input=payload.json", cwd=d)
+
     def test_two_thread_close_calls_on_one_line_check_their_own_files(self):
         with tempfile.TemporaryDirectory() as d:
             self.write_file(d, "clean.md", "Fixed.")
