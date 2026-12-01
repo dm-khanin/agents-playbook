@@ -111,7 +111,7 @@ def collect(root: str) -> tuple[list[dict], int]:
 
 
 def shorten(text: str, limit: int) -> str:
-    return text if len(text) <= limit else text[: max(limit - 1, 1)].rstrip() + "…"
+    return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
 
 
 def render(entries: list[dict], limit: int) -> str:
