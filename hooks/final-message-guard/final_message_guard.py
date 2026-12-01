@@ -56,7 +56,7 @@ def questions(text: str, lex: lexicon.Lexicon, addressed: bool = True) -> list:
         if not sentence.endswith("?"):
             continue
         sentence = sentence.strip(" *-—:>\"'“”«»(")
-        if len(sentence) >= 5 and lex.letters.search(sentence) and (not addressed or lex.addressed.search(sentence)):
+        if lex.letters.search(sentence) and (not addressed or lex.addressed.search(sentence)):
             found.append(sentence)
     return found
 
@@ -69,7 +69,7 @@ def check(blocks: list, lex: lexicon.Lexicon | None = None) -> list:
     final = blocks[-1]
     issues = []
     final_has_ask = (bool(questions(final, lex, addressed=False))
-                     or bool(lex.ask_phrases.search(lex.no_ask.sub(" ", final))))
+                     or bool(lex.ask_phrases.search(lex.no_ask.sub(" ", transcript.prose(final)))))
     earlier = [q for block in blocks[:-1] for q in questions(block, lex)]
     if earlier and not final_has_ask:
         issues.append(("buried", earlier[-3:]))
