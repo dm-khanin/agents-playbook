@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import io
 import json
 import os
 import subprocess
@@ -83,6 +84,13 @@ class Compute(unittest.TestCase):
         self.assertFalse(m.is_ask("See https://example.com/a?b=1 for the details.", "ok", self.lex))
         self.assertFalse(m.is_ask("The regex is `^a?$` and it works.", "ok", self.lex))
         self.assertTrue(m.is_ask("See https://example.com/a?b=1\n\nShall I?", "ok", self.lex))
+
+    def test_blank_line_inside_a_fence_does_not_make_the_fence_the_last_paragraph(self):
+        self.assertFalse(m.is_ask("Done.\n```\nfoo\n\nwhat?\n```", "ok", self.lex))
+
+    def test_gate_word_in_code_of_the_last_paragraph_is_a_gate(self):
+        self.assertFalse(m.is_ask("Shall I run this?\n```\ngit merge feature\n```", "ok", self.lex))
+        self.assertTrue(m.is_ask("Shall I run this?\n```\ngit status\n```", "ok", self.lex))
 
     def test_statement_is_not_an_ask(self):
         self.assertFalse(m.is_ask("Tests are green.", "ok", self.lex))
@@ -170,15 +178,48 @@ class Runner(unittest.TestCase):
         proc = subprocess.run([sys.executable, RUNNER], capture_output=True, text=True, env=env)
         self.assertEqual(proc.returncode, 2)
 
-    def test_default_state_follows_xdg(self):
+    def test_default_state_follows_xdg_and_the_transcripts_directory(self):
         saved = {k: os.environ.pop(k, None) for k in ("SELF_METRICS_OUT", "XDG_STATE_HOME")}
         self.addCleanup(lambda: [os.environ.__setitem__(k, v) for k, v in saved.items() if v is not None])
         os.environ["XDG_STATE_HOME"] = "/xdg"
-        self.assertEqual(m.default_state(), Path("/xdg/self-metrics/self-metrics.json"))
+        self.assertEqual(m.default_state("/a/proj-one"), Path("/xdg/self-metrics/proj-one.json"))
+        self.assertEqual(m.default_state("/a/proj-one/"), Path("/xdg/self-metrics/proj-one.json"))
+        self.assertNotEqual(m.default_state("/a/proj-one"), m.default_state("/a/proj-two"))
         os.environ["SELF_METRICS_OUT"] = "/elsewhere/x.json"
-        self.assertEqual(m.default_state(), Path("/elsewhere/x.json"))
+        self.assertEqual(m.default_state("/a/proj-one"), Path("/elsewhere/x.json"))
         del os.environ["SELF_METRICS_OUT"], os.environ["XDG_STATE_HOME"]
-        self.assertEqual(m.default_state(), Path.home() / ".local" / "state" / "self-metrics" / "self-metrics.json")
+        self.assertEqual(m.default_state("/a/proj-one"),
+                         Path.home() / ".local" / "state" / "self-metrics" / "proj-one.json")
+
+    def test_runner_without_out_writes_the_per_directory_state(self):
+        with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as xdg:
+            proj = os.path.join(tmp, "proj-x")
+            os.mkdir(proj)
+            env = {k: v for k, v in os.environ.items() if k not in ("SELF_METRICS_OUT", "AGENT_LEXICON")}
+            env["XDG_STATE_HOME"] = xdg
+            subprocess.run([sys.executable, RUNNER, proj], capture_output=True, text=True, env=env, check=True)
+            self.assertTrue(Path(xdg, "self-metrics", "proj-x.json").exists())
+            self.assertTrue(Path(xdg, "self-metrics", "proj-x-history.jsonl").exists())
+
+    def test_temp_files_are_unique_and_beside_the_target(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            seen = []
+            original = Path.replace
+
+            def spy(self, target):
+                seen.append(self)
+                return original(self, target)
+
+            Path.replace = spy
+            try:
+                out = Path(tmp) / "s.json"
+                m.write_result({"a": 1}, out)
+                m.write_result({"a": 2}, out)
+            finally:
+                Path.replace = original
+            self.assertEqual(len(seen), 2)
+            self.assertNotEqual(seen[0], seen[1])
+            self.assertTrue(all(p.parent == out.parent and p != out.with_suffix(".tmp") for p in seen))
 
 
 class Hook(unittest.TestCase):
@@ -250,6 +291,31 @@ class Hook(unittest.TestCase):
         self.assertEqual(self.run_hook().stdout, "")
         time.sleep(0.3)
         self.assertFalse(self.marker.exists())
+
+    def test_stale_unseen_state_is_marked_seen_before_the_runner_starts(self):
+        self.write_state(8, False)
+        at_spawn = []
+        fresh = {"run_at": "2099-01-01T00:00:00Z", "current": {"messages": 1}, "previous": {}, "seen": False}
+        real_popen = hook_module.subprocess.Popen
+
+        def fake_popen(*args, **kwargs):
+            at_spawn.append(json.loads(self.state.read_text())["seen"])
+            self.state.write_text(json.dumps(fresh))  # the runner finishing at once
+            return real_popen([sys.executable, "-c", "pass"])
+
+        hook_module.subprocess.Popen = fake_popen
+        saved = (sys.stdin, sys.stdout, dict(os.environ))
+        sys.stdin, sys.stdout = io.StringIO(json.dumps(self.payload)), io.StringIO()
+        os.environ.update(self.env)
+        try:
+            hook_module.main()
+        finally:
+            hook_module.subprocess.Popen = real_popen
+            sys.stdin, sys.stdout = saved[0], saved[1]
+            os.environ.clear()
+            os.environ.update(saved[2])
+        self.assertEqual(at_spawn, [True])
+        self.assertEqual(json.loads(self.state.read_text()), fresh)
 
     def test_missing_numbers_render_as_na(self):
         self.state.write_text(json.dumps({"run_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
