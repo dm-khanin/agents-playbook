@@ -67,7 +67,7 @@ Copying is the default. Symlinks are known to work in DeepSeek Harness, and Gemi
 | Gemini CLI | `~/.agents/AGENTS.md`, plus an `@` import of its absolute path in `~/.gemini/GEMINI.md` |
 
 **Hooks and tools.** Copy them to `~/.agents/hooks/` and `~/.agents/tools/`, where the shipped `hooks.json`
-snippets point. The hooks that react to `git push` also need `hooks/lib/` copied next to them. Follow each
+snippets point. The hooks that react to `git push`, and the two that read transcripts (`final-message-guard`, `self-metrics`), also need `hooks/lib/` copied next to them. Follow each
 item's README for settings and MCP configuration.
 
 ## How it is kept clean
