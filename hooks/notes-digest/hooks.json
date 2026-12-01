@@ -1,0 +1,7 @@
+{
+  "hooks": {
+    "SessionStart": [
+      { "hooks": [{ "type": "command", "command": "python3 \"$HOME/.agents/hooks/notes-digest/notes_digest.py\" || true", "timeout": 10 }] }
+    ]
+  }
+}
