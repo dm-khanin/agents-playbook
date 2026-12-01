@@ -81,11 +81,11 @@ def format_block(timestamp: str, assistant: str, user: str) -> str:
     return f"[{timestamp}]\nASSISTANT (len {len(assistant)}): {shown}\nUSER: {user}\n"
 
 
-def session_blocks(transcript, path: Path, cutoff: dt.datetime) -> list:
+def session_blocks(transcript, path: Path, cutoff: dt.datetime, end: dt.datetime) -> list:
     blocks = []
     for timestamp, assistant, user in transcript.exchanges(transcript.load(str(path))):
         when = parse_time(timestamp)
-        if when is None or when < cutoff:
+        if when is None or not cutoff <= when < end:
             continue
         blocks.append(format_block(timestamp, assistant, user))
     return blocks
@@ -128,7 +128,7 @@ def main(argv=None) -> int:
     sizes = {}
     messages = 0
     for path in sorted(source.glob("*.jsonl")):
-        blocks = session_blocks(transcript, path, cutoff)
+        blocks = session_blocks(transcript, path, cutoff, now)
         if not blocks:
             continue
         target = out / f"{path.stem}.txt"
